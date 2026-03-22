@@ -34,6 +34,8 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
      */
     Page<Budget> findByUser(User user, Pageable pageable);
 
+    long deleteByUser(User user);
+
     @Query("SELECT b FROM Budget b WHERE b.user.id = :userId")
     Page<Budget> findByUser(@Param("userId") Long userId, Pageable pageable);
     

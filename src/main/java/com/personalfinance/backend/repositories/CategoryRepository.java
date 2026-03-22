@@ -28,6 +28,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
      */
     List<Category> findByUser(User user);
 
+    long deleteByUser(User user);
+
     @Query("SELECT c FROM Category c WHERE c.user.id = :userId")
     List<Category> findByUser(@Param("userId") Long userId);
     
@@ -55,7 +57,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
      * @param type the category type (EXPENSE or INCOME)
      * @return list of user-specific categories plus default categories of the specified type
      */
-    @Query("SELECT c FROM Category c WHERE c.user = :user OR (c.user IS NULL AND c.type = :type)")
+    @Query("SELECT c FROM Category c WHERE c.type = :type AND (c.user = :user OR c.user IS NULL) ORDER BY c.name ASC")
     List<Category> findByUserOrDefault(@Param("user") User user, @Param("type") CategoryType type);
     
     /**
@@ -78,6 +80,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
      * @return Optional containing the category if found
      */
     Optional<Category> findByNameAndUserAndType(String name, User user, CategoryType type);
+
+    boolean existsByNameAndUserIsNullAndType(String name, CategoryType type);
     
     /**
      * Check if category name exists for user

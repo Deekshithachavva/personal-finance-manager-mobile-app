@@ -6,9 +6,8 @@ plugins {
 }
 
 android {
-    namespace = "com.example.personal_finance_app"
+    namespace = "com.personalfinance.mobileapp"
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
@@ -22,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.personal_finance_app"
+        applicationId = "com.personalfinance.mobileapp"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

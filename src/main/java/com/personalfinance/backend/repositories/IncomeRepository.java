@@ -31,6 +31,8 @@ public interface IncomeRepository extends JpaRepository<Income, Long> {
      * @return paginated list of income for the user
      */
     Page<Income> findByUser(User user, Pageable pageable);
+
+    long deleteByUser(User user);
     
     /**
      * Find income by user and category

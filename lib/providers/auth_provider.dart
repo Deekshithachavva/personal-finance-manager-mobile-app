@@ -5,11 +5,13 @@ import '../services/api_service.dart';
 
 class AuthProvider with ChangeNotifier {
   bool _isAuthenticated = false;
+  bool _isInitialized = false;
   String? _token;
   User? _currentUser;
   final ApiService _apiService = ApiService();
 
   bool get isAuthenticated => _isAuthenticated;
+  bool get isInitialized => _isInitialized;
   String? get token => _token;
   User? get currentUser => _currentUser;
 
@@ -33,6 +35,7 @@ class AuthProvider with ChangeNotifier {
     } else {
       _currentUser = null;
     }
+    _isInitialized = true;
     notifyListeners();
   }
 

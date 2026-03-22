@@ -33,6 +33,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
      */
     Page<Expense> findByUser(User user, Pageable pageable);
 
+    long deleteByUser(User user);
+
     @Query("SELECT e FROM Expense e WHERE e.user.id = :userId")
     Page<Expense> findByUser(@Param("userId") Long userId, Pageable pageable);
     

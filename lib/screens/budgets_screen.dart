@@ -17,6 +17,9 @@ class BudgetsScreen extends StatefulWidget {
 }
 
 class _BudgetsScreenState extends State<BudgetsScreen> {
+  static const String _customCategoryColor = '#14b8a6';
+  static const String _customCategoryIcon = 'category';
+
   final ApiService _apiService = ApiService();
   final NumberFormat _currencyFormat = NumberFormat.currency(symbol: '\$');
 
@@ -69,17 +72,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
   }
 
   Future<void> _showCreateBudgetDialog() async {
-    if (_categories.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Create or load categories first.')),
-      );
-      return;
-    }
-
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final amountController = TextEditingController();
-    int selectedCategoryId = _categories.first.id;
+    final dialogCategories = List<Category>.of(_categories);
+    int? selectedCategoryId =
+        dialogCategories.isNotEmpty ? dialogCategories.first.id : null;
     DateTime selectedMonth =
         DateTime(DateTime.now().year, DateTime.now().month, 1);
 
@@ -104,26 +102,77 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<int>(
-                      initialValue: selectedCategoryId,
-                      items: _categories
-                          .map(
-                            (category) => DropdownMenuItem<int>(
-                              value: category.id,
-                              child: Text(category.name),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
+                    if (dialogCategories.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surface.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Text(
+                          'No expense categories yet. Add one below to create the first monthly budget.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      )
+                    else
+                      DropdownButtonFormField<int>(
+                        key: ValueKey(selectedCategoryId),
+                        initialValue: selectedCategoryId,
+                        items: dialogCategories
+                            .map(
+                              (category) => DropdownMenuItem<int>(
+                                value: category.id,
+                                child: Text(category.name),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setDialogState(() {
+                              selectedCategoryId = value;
+                            });
+                          }
+                        },
+                        decoration: const InputDecoration(
+                          labelText: 'Category',
+                          prefixIcon: Icon(Icons.category_outlined),
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () async {
+                          final createdCategory =
+                              await _showCreateCategoryDialog();
+                          if (createdCategory == null || !mounted) {
+                            return;
+                          }
+
                           setDialogState(() {
-                            selectedCategoryId = value;
+                            dialogCategories.add(createdCategory);
+                            dialogCategories.sort(
+                              (left, right) =>
+                                  left.name.toLowerCase().compareTo(
+                                        right.name.toLowerCase(),
+                                      ),
+                            );
+                            selectedCategoryId = createdCategory.id;
                           });
-                        }
-                      },
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        prefixIcon: Icon(Icons.category_outlined),
+
+                          setState(() {
+                            _categories = List<Category>.of(dialogCategories);
+                          });
+                        },
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                        label: Text(
+                          dialogCategories.isEmpty
+                              ? 'Add your first category'
+                              : 'Add a custom category',
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -162,9 +211,17 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     final amount =
                         double.tryParse(amountController.text.trim());
                     if (amount == null || amount <= 0) {
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         const SnackBar(
                           content: Text('Enter a valid budget amount.'),
+                        ),
+                      );
+                      return;
+                    }
+                    if (selectedCategoryId == null) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Add or select a category first.'),
                         ),
                       );
                       return;
@@ -173,7 +230,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     final budget = Budget(
                       id: 0,
                       amount: amount,
-                      categoryId: selectedCategoryId,
+                      categoryId: selectedCategoryId!,
                       categoryName: '',
                       categoryColor: '',
                       categoryIcon: '',
@@ -225,6 +282,130 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         );
       },
     );
+
+    amountController.dispose();
+  }
+
+  Future<Category?> _showCreateCategoryDialog() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final nameController = TextEditingController();
+
+    final category = await showDialog<Category>(
+      context: context,
+      builder: (dialogContext) {
+        var isSaving = false;
+
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Add custom category'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Create a category you can use for monthly budgets and expenses.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: nameController,
+                    textCapitalization: TextCapitalization.words,
+                    autofocus: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Category name',
+                      hintText: 'Examples: Pets, Subscriptions, Gym',
+                      prefixIcon: Icon(Icons.sell_outlined),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      isSaving ? null : () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          final dialogNavigator = Navigator.of(dialogContext);
+                          final name = nameController.text.trim();
+                          if (name.isEmpty) {
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('Enter a category name.'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          setDialogState(() {
+                            isSaving = true;
+                          });
+
+                          try {
+                            final createdCategory =
+                                await _apiService.createCategory(
+                              Category(
+                                id: 0,
+                                name: name,
+                                type: 'EXPENSE',
+                                color: _customCategoryColor,
+                                icon: _customCategoryIcon,
+                              ),
+                            );
+
+                            if (!mounted) {
+                              return;
+                            }
+
+                            dialogNavigator.pop(createdCategory);
+                          } catch (error) {
+                            if (!mounted) {
+                              return;
+                            }
+
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to add category: $error'),
+                                backgroundColor: AppTheme.danger,
+                              ),
+                            );
+
+                            setDialogState(() {
+                              isSaving = false;
+                            });
+                          }
+                        },
+                  child: isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2.2),
+                        )
+                      : const Text('Add'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    nameController.dispose();
+
+    if (category != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Category "${category.name}" added.'),
+          backgroundColor: AppTheme.success,
+        ),
+      );
+    }
+
+    return category;
   }
 
   @override

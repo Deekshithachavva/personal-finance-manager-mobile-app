@@ -9,6 +9,7 @@ com\personalfinance\backend\entities\Category.class
 com\personalfinance\backend\dto\BudgetDto.class
 com\personalfinance\backend\dto\ExpenseDto$RecurrenceType.class
 com\personalfinance\backend\exceptions\ValidationException.class
+com\personalfinance\backend\controllers\CategoryController$DefaultCategorySeed.class
 com\personalfinance\backend\config\PerformanceConfig$PaginationConstants.class
 com\personalfinance\backend\models\ai\CategoryTrendAnalysis$MonthlyTrend.class
 com\personalfinance\backend\dto\validations\ValidCategoryName.class
@@ -42,7 +43,6 @@ com\personalfinance\backend\dto\AnalyticsDto$MonthlyTrend.class
 com\personalfinance\backend\entities\Expense$RecurrenceType.class
 com\personalfinance\backend\dto\validations\CustomValidations$DescriptionValidator.class
 com\personalfinance\backend\dto\validations\ValidPassword.class
-com\personalfinance\backend\entities\Budget$1.class
 com\personalfinance\backend\repositories\IncomeRepository.class
 com\personalfinance\backend\util\PerformanceMonitor$PerformanceMetrics.class
 com\personalfinance\backend\exceptions\ResourceNotFoundException.class
@@ -51,7 +51,6 @@ com\personalfinance\backend\dto\validations\ValidDescription.class
 com\personalfinance\backend\security\JwtAuthFilter.class
 com\personalfinance\backend\controllers\AuthController.class
 com\personalfinance\backend\models\analytics\ExpenseSummary.class
-com\personalfinance\backend\dto\BudgetDto$1.class
 com\personalfinance\backend\security\SecurityAuditService$SecurityAuditResult.class
 com\personalfinance\backend\config\PerformanceConfig$CacheConfig.class
 com\personalfinance\backend\config\PerformanceConfig$QueryOptimization.class
@@ -77,6 +76,7 @@ com\personalfinance\backend\dto\validations\CustomValidations$YearValidator.clas
 com\personalfinance\backend\entities\Category$CategoryType.class
 com\personalfinance\backend\models\ai\SpendingInsights.class
 com\personalfinance\backend\dto\ExpenseDto.class
+com\personalfinance\backend\config\DemoDataSeeder$CategorySeed.class
 com\personalfinance\backend\controllers\CategoryController.class
 com\personalfinance\backend\security\SecurityConfig.class
 com\personalfinance\backend\dto\AnalyticsDto$GoalProgress.class
@@ -97,6 +97,7 @@ com\personalfinance\backend\services\impl\ExpenseServiceImpl.class
 com\personalfinance\backend\dto\AnalyticsDto$TopCategory.class
 com\personalfinance\backend\services\impl\AnalyticsServiceImpl.class
 com\personalfinance\backend\entities\Income.class
+com\personalfinance\backend\config\DemoDataSeeder.class
 com\personalfinance\backend\exceptions\GlobalExceptionHandler$ErrorResponse.class
 com\personalfinance\backend\dto\AnalyticsDto$CategoryBreakdown.class
 com\personalfinance\backend\dto\validations\CustomValidations$PositiveAmountValidator.class
@@ -105,6 +106,7 @@ com\personalfinance\backend\dto\UserDto.class
 com\personalfinance\backend\services\IncomeService.class
 com\personalfinance\backend\models\ai\CategoryTrendAnalysis.class
 com\personalfinance\backend\security\SecurityUtils.class
+com\personalfinance\backend\config\DemoDataSeeder$DemoUserDefinition.class
 com\personalfinance\backend\dto\RegisterRequest.class
 com\personalfinance\backend\dto\CategoryDto.class
 com\personalfinance\backend\security\JwtAuthEntryPoint.class
